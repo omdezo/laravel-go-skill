@@ -1,0 +1,14 @@
+{
+  "name": "laravel-go-skill",
+  "owner": {
+    "name": "omdezo"
+  },
+  "description": "Laravel for Go (go.laravel.com) skill for AI coding agents: complete official docs, cheat-sheets and verified patterns.",
+  "plugins": [
+    {
+      "name": "laravel-go",
+      "source": "./",
+      "description": "Laravel for Go (go.laravel.com) expert skill with the complete official docs and cheat-sheets."
+    }
+  ]
+}

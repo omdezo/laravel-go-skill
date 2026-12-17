@@ -1,0 +1,46 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head .Customer.Name}}{{end}}
+{{define "section"}}customers{{end}}
+
+{{define "content"}}
+<div class="topbar">
+    <div>
+        <a class="muted" href="{{route "customers.index"}}">← Customers</a>
+        <div class="profile-head" style="margin-top:10px">
+            <span class="avatar lg">{{initials .Customer.Name}}</span>
+            <div><h1>{{.Customer.Name}}</h1><p class="muted">{{.Customer.Company}} · {{.Customer.City}}, {{.Customer.Country}}</p></div>
+        </div>
+    </div>
+    <a class="btn" href="{{route "customers.edit" "customer" .Customer.ID}}">Edit customer</a>
+</div>
+
+<div class="grid kpis">
+    <div class="card kpi"><div class="label">Lifetime value</div><div class="value num">{{money .Lifetime}}</div></div>
+    <div class="card kpi"><div class="label">Orders</div><div class="value num">{{.OrderCount}}</div></div>
+    <div class="card kpi"><div class="label">Email</div><div class="value" style="font-size:15px"><a href="mailto:{{.Customer.Email}}">{{.Customer.Email}}</a></div></div>
+    <div class="card kpi"><div class="label">Customer since</div><div class="value" style="font-size:15px">{{date "January 2, 2006" .Customer.CreatedAt}}</div></div>
+</div>
+
+<section class="card">
+    <div class="card-head"><h2>Order history</h2></div>
+    <div class="card-body" style="padding:8px 0 0">
+        <table>
+            <thead><tr><th>Order</th><th>Product</th><th class="hide-sm">Placed</th><th>Status</th><th class="right">Total</th></tr></thead>
+            <tbody>
+            {{range .Orders}}
+            <tr>
+                <td><a href="{{route "orders.show" "order" .ID}}"><strong>{{.Number}}</strong></a></td>
+                <td>{{.Product.Name}} <span class="muted">× {{.Quantity}}</span></td>
+                <td class="muted hide-sm">{{date "Jan 2, 2006" .PlacedAt}}</td>
+                <td>{{template "components.badge" .Status}}</td>
+                <td class="right num">{{money .TotalCents}}</td>
+            </tr>
+            {{else}}
+            <tr><td colspan="5" class="empty">No orders yet.</td></tr>
+            {{end}}
+            </tbody>
+        </table>
+    </div>
+</section>
+{{end}}

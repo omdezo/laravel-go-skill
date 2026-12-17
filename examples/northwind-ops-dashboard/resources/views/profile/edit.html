@@ -1,0 +1,43 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Settings"}}{{end}}
+{{define "section"}}profile{{end}}
+
+{{define "content"}}
+<div class="topbar">
+    <div><h1>Settings</h1><p class="muted">Manage your account details and password.</p></div>
+</div>
+
+<div class="stack" style="max-width:720px">
+    <section class="card">
+        <div class="card-head"><h2>Profile</h2></div>
+        <div class="card-body">
+            <form class="form" method="POST" action="{{route "profile.update"}}">
+                {{csrfField}}
+                {{methodField "PUT"}}
+                {{template "components.field" (dict "Name" "name" "Label" "Name" "Value" .Name)}}
+                {{template "components.field" (dict "Name" "email" "Label" "Email" "Type" "email" "Value" .Email)}}
+                <div class="actions"><button class="btn primary" type="submit">Save profile</button></div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2>Password</h2></div>
+        <div class="card-body">
+            <form class="form" method="POST" action="{{route "password.update"}}">
+                {{csrfField}}
+                {{methodField "PUT"}}
+                {{range list "current_password" "password" "password_confirmation"}}
+                <div class="field{{if error . "password"}} invalid{{end}}">
+                    <label for="{{.}}">{{headline .}}</label>
+                    <input id="{{.}}" name="{{.}}" type="password" autocomplete="{{if eq . "current_password"}}current-password{{else}}new-password{{end}}">
+                    {{with error . "password"}}<p class="error">{{.}}</p>{{end}}
+                </div>
+                {{end}}
+                <div class="actions"><button class="btn primary" type="submit">Update password</button></div>
+            </form>
+        </div>
+    </section>
+</div>
+{{end}}

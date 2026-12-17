@@ -1,0 +1,5 @@
+<div class="field{{if error .Name}} invalid{{end}}">
+    <label for="{{.Name}}">{{.Label}}</label>
+    <input id="{{.Name}}" name="{{.Name}}" type="{{or .Type "text"}}" value="{{old .Name .Value}}"{{with .Step}} step="{{.}}"{{end}}{{if .Autofocus}} autofocus{{end}}>
+    {{with error .Name}}<p class="error">{{.}}</p>{{end}}
+</div>

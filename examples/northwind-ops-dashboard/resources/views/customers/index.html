@@ -1,0 +1,46 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Customers"}}{{end}}
+{{define "section"}}customers{{end}}
+
+{{define "content"}}
+<div class="topbar">
+    <div>
+        <h1>Customers</h1>
+        <p class="muted">{{.Total}} customers in your store.</p>
+    </div>
+    <a class="btn primary" href="{{route "customers.create"}}">+ Add customer</a>
+</div>
+
+<section class="card">
+    <form class="toolbar" method="GET" action="{{route "customers.index"}}">
+        <input class="search" type="search" name="search" value="{{.Filters.Search}}" placeholder="Search name, email or company…">
+        <button class="btn" type="submit">Search</button>
+        {{if .Filters.Search}}<a class="muted" href="{{route "customers.index"}}">Clear</a>{{end}}
+    </form>
+
+    <table>
+        <thead><tr><th>Customer</th><th>Company</th><th class="hide-sm">Location</th><th class="hide-sm">Joined</th><th></th></tr></thead>
+        <tbody>
+        {{range .Customers.Items}}
+        <tr>
+            <td>
+                <a class="cell-person" href="{{route "customers.show" "customer" .ID}}">
+                    <span class="avatar">{{initials .Name}}</span>
+                    <span><strong>{{.Name}}</strong><div class="muted" style="font-size:12px">{{.Email}}</div></span>
+                </a>
+            </td>
+            <td>{{.Company}}</td>
+            <td class="muted hide-sm">{{.City}}, {{.Country}}</td>
+            <td class="muted hide-sm">{{date "Jan 2, 2006" .CreatedAt}}</td>
+            <td class="right"><a class="btn sm" href="{{route "customers.edit" "customer" .ID}}">Edit</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="5" class="empty">No customers match “{{.Filters.Search}}”.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    {{template "components.pager" .Customers}}
+</section>
+{{end}}

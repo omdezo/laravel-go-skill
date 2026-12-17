@@ -1,0 +1,50 @@
+{{template "layout" .}}
+
+{{define "head"}}{{if .Editing}}{{head (print "Edit " .Customer.Name)}}{{else}}{{head "New customer"}}{{end}}{{end}}
+{{define "section"}}customers{{end}}
+
+{{define "content"}}
+<div class="topbar">
+    <div>
+        <a class="muted" href="{{route "customers.index"}}">← Customers</a>
+        <h1 style="margin-top:6px">{{if .Editing}}Edit {{.Customer.Name}}{{else}}New customer{{end}}</h1>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-body">
+        <form class="form" method="POST" action="{{if .Editing}}{{route "customers.update" "customer" .Customer.ID}}{{else}}{{route "customers.store"}}{{end}}">
+            {{csrfField}}
+            {{if .Editing}}{{methodField "PUT"}}{{end}}
+
+            <div class="row">
+                {{template "components.field" (dict "Name" "name" "Label" "Full name" "Value" .Customer.Name "Autofocus" true)}}
+                {{template "components.field" (dict "Name" "email" "Label" "Email" "Type" "email" "Value" .Customer.Email)}}
+            </div>
+            {{template "components.field" (dict "Name" "company" "Label" "Company" "Value" .Customer.Company)}}
+            <div class="row">
+                {{template "components.field" (dict "Name" "city" "Label" "City" "Value" .Customer.City)}}
+                {{template "components.field" (dict "Name" "country" "Label" "Country" "Value" .Customer.Country)}}
+            </div>
+
+            <div class="actions">
+                <button class="btn primary" type="submit">{{if .Editing}}Save changes{{else}}Create customer{{end}}</button>
+                <a class="btn" href="{{route "customers.index"}}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+{{if .Editing}}
+<section class="card" style="margin-top:16px">
+    <div class="card-body actions" style="justify-content:space-between">
+        <div><h2>Delete customer</h2><p class="muted" style="margin:4px 0 0">This also deletes their orders. It can't be undone.</p></div>
+        <form method="POST" action="{{route "customers.destroy" "customer" .Customer.ID}}">
+            {{csrfField}}
+            {{methodField "DELETE"}}
+            <button class="btn danger" type="submit">Delete customer</button>
+        </form>
+    </div>
+</section>
+{{end}}
+{{end}}

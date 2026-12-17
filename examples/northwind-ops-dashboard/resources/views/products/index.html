@@ -1,0 +1,43 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Products"}}{{end}}
+{{define "section"}}products{{end}}
+
+{{define "content"}}
+<div class="topbar">
+    <div><h1>Products</h1><p class="muted">Your catalog, prices and stock levels.</p></div>
+    <a class="btn primary" href="{{route "products.create"}}">+ New product</a>
+</div>
+
+<section class="card">
+    <form class="toolbar" method="GET" action="{{route "products.index"}}">
+        <input class="search" type="search" name="search" value="{{.Filters.Search}}" placeholder="Search name or SKU…">
+        <select name="category" style="max-width:180px">
+            <option value="">All categories</option>
+            {{range .Categories}}<option value="{{.}}"{{if eq . $.Filters.Category}} selected{{end}}>{{.}}</option>{{end}}
+        </select>
+        <button class="btn" type="submit">Filter</button>
+        {{if or .Filters.Search .Filters.Category}}<a class="muted" href="{{route "products.index"}}">Clear</a>{{end}}
+    </form>
+
+    <table>
+        <thead><tr><th>Product</th><th>Category</th><th class="right">Price</th><th class="right">Stock</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {{range .Products.Items}}
+        <tr>
+            <td><strong>{{.Name}}</strong><div class="muted" style="font-size:12px">{{.SKU}}</div></td>
+            <td class="muted">{{.Category}}</td>
+            <td class="right num">{{money .PriceCents}}</td>
+            <td class="right num">{{if .IsLowStock}}<span class="badge tone-amber">{{.Stock}}</span>{{else}}{{.Stock}}{{end}}</td>
+            <td>{{if .Active}}<span class="badge tone-green">Active</span>{{else}}<span class="badge tone-gray">Draft</span>{{end}}</td>
+            <td class="right"><a class="btn sm" href="{{route "products.edit" "product" .ID}}">Edit</a></td>
+        </tr>
+        {{else}}
+        <tr><td colspan="6" class="empty">No products found.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    {{template "components.pager" .Products}}
+</section>
+{{end}}

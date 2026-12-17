@@ -1,0 +1,45 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Orders"}}{{end}}
+{{define "section"}}orders{{end}}
+
+{{define "content"}}
+<div class="topbar">
+    <div><h1>Orders</h1><p class="muted">Track, filter and update every order.</p></div>
+</div>
+
+<section class="card">
+    <div class="toolbar" style="justify-content:space-between">
+        <nav class="tabs">
+            <a href="{{route "orders.index" "search" .Filters.Search}}"{{if not .Filters.Status}} class="on"{{end}}>All<span class="count">{{.All}}</span></a>
+            {{range .Statuses}}
+                <a href="{{route "orders.index" "status" . "search" $.Filters.Search}}"{{if eq . $.Filters.Status}} class="on"{{end}}>{{.}}<span class="count">{{index $.Counts .}}</span></a>
+            {{end}}
+        </nav>
+        <form method="GET" action="{{route "orders.index"}}" class="actions">
+            {{with .Filters.Status}}<input type="hidden" name="status" value="{{.}}">{{end}}
+            <input class="search" type="search" name="search" value="{{.Filters.Search}}" placeholder="Order number…">
+        </form>
+    </div>
+
+    <table>
+        <thead><tr><th>Order</th><th>Customer</th><th class="hide-sm">Product</th><th class="hide-sm">Placed</th><th>Status</th><th class="right">Total</th></tr></thead>
+        <tbody>
+        {{range .Orders.Items}}
+        <tr>
+            <td><a href="{{route "orders.show" "order" .ID}}"><strong>{{.Number}}</strong></a></td>
+            <td><a href="{{route "customers.show" "customer" .CustomerID}}">{{.Customer.Name}}</a></td>
+            <td class="muted hide-sm">{{.Product.Name}} × {{.Quantity}}</td>
+            <td class="muted hide-sm">{{date "Jan 2, 15:04" .PlacedAt}}</td>
+            <td>{{template "components.badge" .Status}}</td>
+            <td class="right num">{{money .TotalCents}}</td>
+        </tr>
+        {{else}}
+        <tr><td colspan="6" class="empty">No orders found.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+
+    {{template "components.pager" .Orders}}
+</section>
+{{end}}

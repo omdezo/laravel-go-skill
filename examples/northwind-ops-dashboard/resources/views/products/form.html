@@ -1,0 +1,58 @@
+{{template "layout" .}}
+
+{{define "head"}}{{if .Editing}}{{head (print "Edit " .Product.Name)}}{{else}}{{head "New product"}}{{end}}{{end}}
+{{define "section"}}products{{end}}
+
+{{define "content"}}
+<div class="topbar">
+    <div>
+        <a class="muted" href="{{route "products.index"}}">← Products</a>
+        <h1 style="margin-top:6px">{{if .Editing}}Edit {{.Product.Name}}{{else}}New product{{end}}</h1>
+    </div>
+</div>
+
+<section class="card">
+    <div class="card-body">
+        <form class="form" method="POST" action="{{if .Editing}}{{route "products.update" "product" .Product.ID}}{{else}}{{route "products.store"}}{{end}}">
+            {{csrfField}}
+            {{if .Editing}}{{methodField "PUT"}}{{end}}
+
+            {{template "components.field" (dict "Name" "name" "Label" "Name" "Value" .Product.Name "Autofocus" true)}}
+            <div class="row">
+                {{template "components.field" (dict "Name" "sku" "Label" "SKU" "Value" .Product.SKU)}}
+                <div class="field{{if error "category"}} invalid{{end}}">
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        {{range .Categories}}<option value="{{.}}"{{if selected "category" . $.Product.Category}} selected{{end}}>{{.}}</option>{{end}}
+                    </select>
+                    {{with error "category"}}<p class="error">{{.}}</p>{{end}}
+                </div>
+            </div>
+            <div class="row">
+                {{template "components.field" (dict "Name" "price" "Label" "Price (USD)" "Type" "number" "Step" "0.01" "Value" .Price)}}
+                {{template "components.field" (dict "Name" "stock" "Label" "Units in stock" "Type" "number" "Value" .Product.Stock)}}
+            </div>
+            <input type="hidden" name="active" value="0">
+            <label class="check"><input type="checkbox" name="active" value="1"{{if checked "active" 1 .Product.Active}} checked{{end}}> Active (visible in the store)</label>
+
+            <div class="actions">
+                <button class="btn primary" type="submit">{{if .Editing}}Save changes{{else}}Create product{{end}}</button>
+                <a class="btn" href="{{route "products.index"}}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+{{if .Editing}}
+<section class="card" style="margin-top:16px">
+    <div class="card-body actions" style="justify-content:space-between">
+        <div><h2>Delete product</h2><p class="muted" style="margin:4px 0 0">Orders for this product are deleted too.</p></div>
+        <form method="POST" action="{{route "products.destroy" "product" .Product.ID}}">
+            {{csrfField}}
+            {{methodField "DELETE"}}
+            <button class="btn danger" type="submit">Delete product</button>
+        </form>
+    </div>
+</section>
+{{end}}
+{{end}}

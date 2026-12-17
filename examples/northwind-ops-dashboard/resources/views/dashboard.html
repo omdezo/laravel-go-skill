@@ -1,0 +1,132 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head "Dashboard"}}{{end}}
+{{define "section"}}dashboard{{end}}
+
+{{define "content"}}
+<div class="topbar">
+    <div>
+        <h1>Good to see you{{with user}}, {{firstName .Name}}{{end}}</h1>
+        <p class="muted">Here's how the store performed over the last 30 days.</p>
+    </div>
+    <div class="actions">
+        <a class="btn" href="{{route "orders.index"}}">View orders</a>
+        <a class="btn primary" href="{{route "products.create"}}">+ New product</a>
+    </div>
+</div>
+
+<div class="grid kpis">
+    {{range .Metrics}}
+    <div class="card kpi">
+        <div class="label">{{.Label}}</div>
+        <div class="value num">{{.Value}}</div>
+        <div class="foot">
+            {{if ge .Change 0.0}}<span class="delta up">▲ {{round 1 .Change}}%</span>{{else}}<span class="delta down">▼ {{round 1 (abs .Change)}}%</span>{{end}}
+            <span>vs previous 30 days</span>
+        </div>
+    </div>
+    {{end}}
+</div>
+
+<div class="grid split">
+    <section class="card">
+        <div class="card-head">
+            <div><h2>Revenue</h2><div class="muted" style="font-size:12px">Daily, paid and shipped orders (USD)</div></div>
+        </div>
+        <div class="card-body">
+            {{with .Revenue}}
+            <svg class="chart" viewBox="0 0 {{.Width}} {{.Height}}" role="img" aria-label="Daily revenue for the last 30 days">
+                {{range .Gridlines}}
+                    <line class="grid-line" x1="{{$.Revenue.PlotLeft}}" x2="{{$.Revenue.Width}}" y1="{{.Y}}" y2="{{.Y}}"/>
+                    <text class="axis" x="48" y="{{.TextY}}" text-anchor="end">${{compact .Value}}</text>
+                {{end}}
+                {{range .Bars}}
+                    <rect class="bar" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}" rx="3"><title>{{.Label}}: ${{.Value}}</title></rect>
+                    {{if .ShowLabel}}<text class="axis" x="{{.LabelX}}" y="{{$.Revenue.LabelY}}" text-anchor="middle">{{.Label}}</text>{{end}}
+                {{end}}
+            </svg>
+            {{end}}
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2>Order status</h2></div>
+        <div class="card-body donut-wrap">
+            <svg class="donut" viewBox="0 0 42 42" role="img" aria-label="Orders by status">
+                <circle class="track" cx="21" cy="21" r="{{.Radius}}" fill="none" stroke-width="5"/>
+                {{range .Statuses}}
+                    <circle class="seg tone-{{.Tone}}" cx="21" cy="21" r="{{$.Radius}}" fill="none" stroke-width="5" stroke-dasharray="{{.Dash}}" stroke-dashoffset="{{.Offset}}"><title>{{.Label}}: {{.Value}}</title></circle>
+                {{end}}
+                <text class="center" x="21" y="22" text-anchor="middle">{{.OrderCount}}</text>
+                <text class="sub" x="21" y="26.5" text-anchor="middle">orders</text>
+            </svg>
+            <ul class="legend">
+                {{range .Statuses}}
+                <li class="tone-{{.Tone}}"><span class="dot"></span><span class="grow" style="text-transform:capitalize">{{.Label}}</span><span class="num muted">{{.Value}}</span><span class="num" style="width:48px;text-align:right">{{round 0 .Percent}}%</span></li>
+                {{end}}
+            </ul>
+        </div>
+    </section>
+</div>
+
+<div class="grid halves" style="margin-bottom:16px">
+    <section class="card">
+        <div class="card-head"><h2>Recent orders</h2><a class="muted" href="{{route "orders.index"}}">View all →</a></div>
+        <div class="card-body" style="padding:8px 0 0">
+            <table>
+                <thead><tr><th>Order</th><th>Customer</th><th class="hide-sm">Placed</th><th>Status</th><th class="right">Total</th></tr></thead>
+                <tbody>
+                {{range .Recent}}
+                <tr>
+                    <td><a href="{{route "orders.show" "order" .ID}}"><strong>{{.Number}}</strong></a></td>
+                    <td>{{.Customer.Name}}</td>
+                    <td class="muted hide-sm">{{forHumans .PlacedAt}}</td>
+                    <td>{{template "components.badge" .Status}}</td>
+                    <td class="right num">{{money .TotalCents}}</td>
+                </tr>
+                {{end}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="stack">
+        <section class="card">
+            <div class="card-head"><h2>Top products</h2><span class="muted" style="font-size:12px">by revenue, last 30 days</span></div>
+            <div class="card-body" style="padding:8px 0 4px">
+                <table>
+                    <tbody>
+                    {{range .TopProducts}}
+                    <tr>
+                        <td><strong>{{.Product.Name}}</strong><div class="muted" style="font-size:12px">{{.Units}} units</div></td>
+                        <td style="width:30%"><div class="meter"><span style="width:{{round 0 .Share}}%"></span></div></td>
+                        <td class="right num">{{money .Revenue}}</td>
+                    </tr>
+                    {{else}}
+                    <tr><td class="empty">No sales yet.</td></tr>
+                    {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>Low stock</h2><a class="muted" href="{{route "products.index"}}">Manage →</a></div>
+            <div class="card-body" style="padding:8px 0 4px">
+                <table>
+                    <tbody>
+                    {{range .LowStock}}
+                    <tr>
+                        <td><a href="{{route "products.edit" "product" .ID}}"><strong>{{.Name}}</strong></a><div class="muted" style="font-size:12px">{{.SKU}}</div></td>
+                        <td class="right"><span class="badge plain tone-{{if eq .Stock 0}}gray{{else}}amber{{end}}">{{.Stock}} left</span></td>
+                    </tr>
+                    {{else}}
+                    <tr><td class="empty">Everything is well stocked.</td></tr>
+                    {{end}}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{{end}}

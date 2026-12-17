@@ -1,0 +1,55 @@
+{{template "layout" .}}
+
+{{define "head"}}{{head (print "Order " .Order.Number)}}{{end}}
+{{define "section"}}orders{{end}}
+
+{{define "content"}}
+<div class="topbar">
+    <div>
+        <a class="muted" href="{{route "orders.index"}}">← Orders</a>
+        <h1 style="margin-top:6px">Order {{.Order.Number}} {{template "components.badge" .Order.Status}}</h1>
+        <p class="muted">Placed {{date "January 2, 2006 at 15:04" .Order.PlacedAt}} · {{forHumans .Order.PlacedAt}}</p>
+    </div>
+</div>
+
+<div class="grid halves">
+    <section class="card">
+        <div class="card-head"><h2>Summary</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>Product</dt><dd>{{.Order.Product.Name}} <span class="muted">({{.Order.Product.SKU}})</span></dd>
+                <dt>Unit price</dt><dd class="num">{{money .Order.Product.PriceCents}}</dd>
+                <dt>Quantity</dt><dd class="num">{{.Order.Quantity}}</dd>
+                <dt>Total</dt><dd class="num" style="font-size:18px">{{money .Order.TotalCents}}</dd>
+            </dl>
+        </div>
+    </section>
+
+    <div class="stack">
+        <section class="card">
+            <div class="card-head"><h2>Customer</h2></div>
+            <div class="card-body">
+                <a class="cell-person" href="{{route "customers.show" "customer" .Order.Customer.ID}}">
+                    <span class="avatar">{{initials .Order.Customer.Name}}</span>
+                    <span><strong>{{.Order.Customer.Name}}</strong><div class="muted">{{.Order.Customer.Email}}</div></span>
+                </a>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>Update status</h2></div>
+            <div class="card-body">
+                <form method="POST" action="{{route "orders.status.update" "order" .Order.ID}}" class="actions">
+                    {{csrfField}}
+                    {{methodField "PUT"}}
+                    <select name="status" style="max-width:200px">
+                        {{range .Statuses}}<option value="{{.}}"{{if eq . $.Order.Status}} selected{{end}}>{{headline .}}</option>{{end}}
+                    </select>
+                    <button class="btn primary" type="submit">Save</button>
+                </form>
+                {{with error "status"}}<p class="error" style="color:#dc2626">{{.}}</p>{{end}}
+            </div>
+        </section>
+    </div>
+</div>
+{{end}}

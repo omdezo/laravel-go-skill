@@ -1,0 +1,12 @@
+{{if gt .LastPage 1}}
+<nav class="pager" aria-label="Pagination">
+    <span class="muted">Page {{.CurrentPage}} of {{.LastPage}} · {{.Total}} results</span>
+    <div class="pages">
+        {{range .Links}}
+            {{if .Active}}<span class="on" aria-current="page">{{.Label}}</span>
+            {{else if .URL}}<a href="{{.URL}}">{{.Label}}</a>
+            {{else}}<span>{{.Label}}</span>{{end}}
+        {{end}}
+    </div>
+</nav>
+{{end}}

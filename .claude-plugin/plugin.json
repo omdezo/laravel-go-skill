@@ -1,0 +1,20 @@
+{
+  "name": "laravel-go",
+  "version": "1.0.0",
+  "description": "Laravel for Go (go.laravel.com) expert skill: full official docs, per-section cheat-sheets, and verified patterns for routes, handlers, validation, models, views, auth, queues and testing.",
+  "author": {
+    "name": "omdezo"
+  },
+  "homepage": "https://github.com/omdezo/laravel-go-skill",
+  "repository": "https://github.com/omdezo/laravel-go-skill",
+  "license": "MIT",
+  "keywords": [
+    "laravel",
+    "laravel-go",
+    "go",
+    "golang",
+    "skill",
+    "agent-skills"
+  ],
+  "icon": ".claude-plugin/icon.png"
+}
